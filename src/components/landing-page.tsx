@@ -5,14 +5,20 @@ import { landingMarkup } from "@/components/landing-markup";
 
 export default function LandingPage() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (document.querySelector("script[data-planet]")) return;
+    if (document.querySelector("script[data-landing-interactions]")) return;
 
-    const script = document.createElement("script");
-    script.type = "module";
-    script.src = "/landing/planet.js";
-    script.dataset.planet = "true";
-    document.body.appendChild(script);
+    const interactions = document.createElement("script");
+    interactions.src = "/landing/interactions.js";
+    interactions.dataset.landingInteractions = "true";
+    document.body.appendChild(interactions);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const planet = document.createElement("script");
+    planet.type = "module";
+    planet.src = "/landing/planet.js";
+    planet.dataset.planet = "true";
+    document.body.appendChild(planet);
   }, []);
 
   return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: landingMarkup }} />;

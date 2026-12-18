@@ -13,7 +13,6 @@ import Lenis from 'https://unpkg.com/lenis@1.3.23/dist/lenis.mjs';
 function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
 function hexToVec3(hex){const c=parseInt(hex.slice(1),16);return new THREE.Vector3(((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255)}
 /* ── Copyright ── */
-document.querySelector('.copyright').textContent = `\u00a9 ${new Date().getFullYear()} NexLearn \u2014 Built for the community, by the community.`;
 
 /* ── Reduced motion ── */
 const prefersRM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
