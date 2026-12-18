@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FaqPage from "@/components/faq-page";
 
 export const metadata: Metadata = {
-  title: "FAQ — TheLazyDeveloper on NexLearn",
+  title: "FAQ — Nexlearn",
   description: "Answers about the free curriculum, AI coding tools, security, and getting unstuck.",
 };
 

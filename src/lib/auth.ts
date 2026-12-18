@@ -36,7 +36,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await db.update(users).set({ isAdmin: true }).where(eq(users.id, user.id));
         }
 
-        return { id: user.id, email: user.email, name: user.name, image: user.image };
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          isAdmin: Boolean(user.isAdmin || isConfiguredAdminEmail(email)),
+        };
       },
     }),
   ],
@@ -119,11 +125,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async jwt({ token, user }) {
       if (user?.id) token.sub = user.id;
+
+      if (user) {
+        const email = user.email?.trim().toLowerCase();
+        if (email) {
+          const [account] = await db
+            .select({ id: users.id, isAdmin: users.isAdmin })
+            .from(users)
+            .where(eq(users.email, email))
+            .limit(1);
+
+          if (account) {
+            token.sub = account.id;
+            token.isAdmin = Boolean(account.isAdmin || isConfiguredAdminEmail(email));
+          }
+        } else if (typeof user.isAdmin === "boolean") {
+          token.isAdmin = user.isAdmin;
+        }
+      }
+
       return token;
     },
     async session({ session, token, user }) {
       if (session.user) {
         session.user.id = token.sub ?? user?.id ?? session.user.id;
+        session.user.isAdmin = Boolean(token.isAdmin);
       }
       return session;
     },

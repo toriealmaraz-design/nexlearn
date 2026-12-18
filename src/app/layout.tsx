@@ -20,8 +20,8 @@ const codeFont = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NexLearn — Learn. Build. Not Earn.",
-  description: "Free vibe coding classes, digital marketing literacy, and curated pathways to real income in one immersive learning platform.",
+  title: "Nexlearn — Free learning portal",
+  description: "Free, admin-led learning tracks for practical coding, security and digital marketing skills.",
 };
 
 export const viewport: Viewport = {

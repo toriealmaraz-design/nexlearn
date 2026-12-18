@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CURRICULUM_PHASES } from "@/lib/curriculum-phases";
 
 export const metadata: Metadata = {
-  title: "How it works — TheLazyDeveloper on NexLearn",
+  title: "How it works — Nexlearn",
   description: "Five phases, 21 modules and 109 lessons from first prompt to a shipped app.",
 };
 

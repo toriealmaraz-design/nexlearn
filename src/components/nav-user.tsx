@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 interface UserInfo {
   name?: string | null;
   email?: string | null;
+  isAdmin?: boolean;
 }
 
 export default function NavUser() {
@@ -28,7 +29,9 @@ export default function NavUser() {
   if (user) {
     return (
       <div className="flex items-center gap-3">
-        <Link href="/admin" className="text-[var(--muted)] transition hover:text-[var(--foreground)]">Presentation Engine</Link>
+        {user.isAdmin && (
+          <Link href="/admin" className="text-[var(--muted)] transition hover:text-[var(--foreground)]">Admin</Link>
+        )}
         <span className="hidden max-w-40 truncate text-xs text-[var(--muted-2)] sm:inline">{user.name || user.email}</span>
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="text-xs text-[var(--muted-2)] transition hover:text-[var(--foreground)]">
           Sign out
