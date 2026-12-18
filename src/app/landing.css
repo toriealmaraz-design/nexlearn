@@ -298,3 +298,47 @@ html.lenis,html.lenis body{height:auto}
   .search-wrap input{width:100%}
   .modal-card{padding:28px 20px}
 }
+
+/* ── More landing features ── */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;background:rgba(255,255,255,.06)}
+.scroll-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-tools{display:flex;gap:6px}
+.icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font-size:14px;line-height:1}
+.icon-btn:hover,.icon-btn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.filter-toggle{padding:10px 16px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.filter-toggle[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:rgba(93,240,168,.12)}
+.gloss{border-bottom:1px dotted var(--accent);cursor:help;position:relative}
+.gloss::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%) translateY(4px);width:240px;padding:10px 12px;border-radius:10px;background:rgba(6,10,24,.97);border:1px solid var(--line-strong);color:var(--ink);font-size:12px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.gloss:hover::after,.gloss:focus::after{opacity:1;transform:translateX(-50%) translateY(0)}
+.glossary{max-width:860px;margin:28px auto 0;border:1px solid var(--line);border-radius:14px;background:var(--glass);overflow:hidden;backdrop-filter:blur(10px)}
+.glossary summary{cursor:pointer;padding:16px 22px;font-weight:700;list-style:none}
+.glossary summary::-webkit-details-marker{display:none}
+.glossary summary::after{content:'+';float:right;color:var(--accent)}
+.glossary[open] summary::after{content:'\2212'}
+.glossary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 28px;padding:0 22px 20px;font-size:13px;color:var(--muted)}
+.glossary-grid p{margin:0}
+.glossary-grid strong{color:var(--accent)}
+.completion-badge{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 18px;border-radius:14px;border:1px solid var(--accent);background:rgba(93,240,168,.1)}
+.completion-badge strong{display:block;color:var(--accent);font-size:14px}
+.completion-badge div span{font-size:13px;color:var(--muted)}
+.faq-item summary span{flex:1}
+.faq-item .icon-btn{flex-shrink:0}
+.newsletter{max-width:620px;margin:28px auto 0;text-align:center}
+.newsletter label{display:block;font-size:14px;color:#d8deed;margin-bottom:12px;font-weight:600}
+.newsletter-row{display:flex;gap:10px}
+.newsletter-row input{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;outline:none}
+.newsletter-note{margin-top:10px;font-size:12px;color:var(--muted-2)}
+.proof .section-head{margin-bottom:36px}
+.quote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quote{margin:0;padding:24px}
+.quote blockquote{margin:0;font-size:15px;line-height:1.6;color:#d8deed}
+.quote figcaption{margin-top:16px;font-size:12px;color:var(--muted-2);letter-spacing:.04em}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:90;padding:10px 18px;border-radius:999px;background:rgba(6,10,24,.97);border:1px solid var(--accent);color:var(--ink);font-size:13px;box-shadow:var(--shadow)}
+.shortcuts{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px}
+.shortcuts-card{position:relative;width:min(100%,400px);padding:30px;border-radius:var(--radius-lg);background:var(--glass-2);border:1px solid var(--line-strong);backdrop-filter:blur(20px)}
+.shortcuts-card h2{font-size:24px;margin-bottom:18px}
+.shortcuts-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--muted)}
+.shortcuts-card kbd{display:inline-block;min-width:28px;margin-right:10px;padding:4px 8px;border-radius:7px;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--accent);font:inherit;font-weight:700;text-align:center}
+@media(max-width:980px){.quote-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.glossary-grid{grid-template-columns:1fr}.newsletter-row{flex-direction:column}.newsletter-row .btn{justify-content:center}}

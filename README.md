@@ -8,7 +8,7 @@ A free educational platform with live coding classes, audio lessons, PDF resourc
 - **Database:** [Neon](https://neon.tech) serverless Postgres
 - **ORM:** Drizzle ORM + drizzle-kit
 - **Hosting:** [Vercel](https://vercel.com)
-- **Landing Page:** WebGL planet scene with glassmorphism UI and the captured TheLazyDeveloper copy, plus a searchable guide/FAQ browser, saved curriculum progress, cookie consent, donate dialog and mobile navigation
+- **Landing Page:** WebGL planet scene with glassmorphism UI and the captured TheLazyDeveloper copy, plus searchable guides/FAQ, saved guide bookmarks and curriculum progress, security glossary, share links, cookie consent, donate dialog, newsletter form, scroll progress, keyboard shortcuts and mobile navigation
 
 ## Getting Started
 
