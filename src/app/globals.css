@@ -41,6 +41,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+.site-header {
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+}
+
 h1, h2, h3, .font-display {
   font-family: var(--font-head), var(--font-body), sans-serif;
   letter-spacing: -0.02em;

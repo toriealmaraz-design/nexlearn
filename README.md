@@ -11,7 +11,8 @@ A free educational platform with live coding classes, audio lessons, PDF resourc
 - **Landing Page:** WebGL planet scene with glassmorphism UI and the captured TheLazyDeveloper copy, plus searchable guides, saved bookmarks and curriculum progress, a security glossary, share links, cookie consent, a donate dialog, newsletter signup, a sticky compact nav, animated counters, a testimonial rotator and mobile navigation
 - **Dedicated Content:** `/faq` holds the searchable FAQ and `/how-it-works` explains the five phases; neither block lives on the landing page
 - **Lesson Reader:** Reading-only scroll progress, text-size control, focus mode, copy-section-link and local notes on `/tracks/[trackId]/lessons/[lessonId]`
-- **Authentication:** `/login` uses only the shared fixed color tokens, with morph-in/out cards, inline validation, password-strength feedback, a strong-password generator, Caps Lock warning, remembered email, sign-in benefit chips, browse-without-sign-in link, loading state and reduced-motion support; arrow glyphs are removed from the auth UI
+- **Authentication:** `/login` uses only the shared fixed color tokens, with morph-in/out cards, staggered reveals, focus rings, ARIA-linked validation, password-strength feedback, a strong-password generator, Caps Lock warning, remembered email, sign-in benefit chips, browse-without-sign-in link, loading state and reduced-motion support; arrow glyphs are removed from the auth UI
+- **Color Discipline:** App shell, site header and landing text now use the same fixed tokens instead of one-off hex values
 
 ## Getting Started
 

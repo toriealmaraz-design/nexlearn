@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${bodyFont.variable} ${headingFont.variable} ${codeFont.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col" style={{ background: '#04060f', color: '#f3f6ff' }}>
+      <body className="flex min-h-full flex-col bg-[var(--background)] text-[var(--foreground)]">
         <Suspense fallback={null}>
           <SiteHeader />
         </Suspense>

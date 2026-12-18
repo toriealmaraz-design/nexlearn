@@ -123,6 +123,11 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
   const strength = getPasswordStrength(password);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const passwordValid = mode === "sign-up" ? password.length >= 8 : password.length > 0;
+  const passwordDescribedBy = [
+    attempted && !passwordValid ? "auth-password-error" : null,
+    capsLock ? "auth-caps-note" : null,
+    mode === "sign-up" ? "auth-strength" : null,
+  ].filter(Boolean).join(" ") || undefined;
 
   const passwordRequirements = [
     { label: "8+ characters", ok: password.length >= 8 },
@@ -240,6 +245,7 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
               type="button"
               role="tab"
               aria-selected={mode === value}
+              aria-controls="auth-form"
               onClick={() => changeMode(value)}
               className="auth-mode-button"
             >
@@ -255,7 +261,7 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
           </>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="auth-form" aria-busy={submitting}>
+        <form id="auth-form" onSubmit={handleSubmit} noValidate className="auth-form" aria-busy={submitting}>
           <div className="auth-field">
             <label className="block">
               <span className="sr-only">Email address</span>
@@ -263,14 +269,19 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
               <input
                 type="email"
                 name="email"
+                inputMode="email"
                 autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 placeholder="Email address"
                 value={email}
                 onChange={(event) => { setEmail(event.target.value); setError(""); }}
+                aria-invalid={attempted && !emailValid}
+                aria-describedby={attempted && !emailValid ? "auth-email-error" : undefined}
                 className="auth-input"
               />
             </label>
-            {attempted && !emailValid && <p className="auth-field-error">Enter a valid email address.</p>}
+            {attempted && !emailValid && <p id="auth-email-error" className="auth-field-error">Enter a valid email address.</p>}
           </div>
 
           <div className="auth-field">
@@ -281,23 +292,27 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
                 type={showPassword ? "text" : "password"}
                 name="password"
                 autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+                autoCapitalize="none"
+                spellCheck={false}
                 placeholder="Password"
                 value={password}
                 onChange={(event) => { setPassword(event.target.value); setError(""); }}
                 onKeyDown={handleCapsLock}
                 onKeyUp={handleCapsLock}
                 onBlur={() => setCapsLock(false)}
+                aria-invalid={attempted && !passwordValid}
+                aria-describedby={passwordDescribedBy}
                 className="auth-input"
                 required
               />
               <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)} className="auth-input-toggle"><EyeIcon hidden={showPassword} /></button>
             </label>
-            {attempted && !passwordValid && <p className="auth-field-error">{mode === "sign-up" ? "Use at least 8 characters." : "Enter your password."}</p>}
-            {capsLock && <p className="auth-caps" role="status">Caps Lock is on</p>}
+            {attempted && !passwordValid && <p id="auth-password-error" className="auth-field-error">{mode === "sign-up" ? "Use at least 8 characters." : "Enter your password."}</p>}
+            {capsLock && <p id="auth-caps-note" className="auth-caps" role="status">Caps Lock is on</p>}
           </div>
 
           {mode === "sign-up" && (
-            <div className="auth-strength" data-score={strength.score} aria-live="polite">
+            <div id="auth-strength" className="auth-strength" data-score={strength.score} aria-live="polite">
               <div className="auth-strength-head">
                 <span>Password strength</span>
                 <span className="auth-strength-label">{strength.label}</span>
