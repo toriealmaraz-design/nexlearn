@@ -225,15 +225,6 @@ html.lenis,html.lenis body{height:auto}
 .project-grid h3{font-size:16px}
 .project-grid p{font-size:13px}
 
-/* FAQ */
-.faq-list{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.faq-item{padding:0;overflow:hidden}
-.faq-item summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;font-size:16px;font-weight:700}
-.faq-item summary::-webkit-details-marker{display:none}
-.faq-item summary::after{content:'+';color:var(--accent);font-size:22px;line-height:1}
-.faq-item[open] summary::after{content:'\2212'}
-.faq-item p{padding:0 24px 22px;color:var(--muted);font-size:14px;line-height:1.65}
-.inline-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}
 
 /* Navigation */
 .nav-actions{display:flex;align-items:center;gap:10px}
@@ -300,8 +291,8 @@ html.lenis,html.lenis body{height:auto}
 }
 
 /* ── More landing features ── */
-.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;background:rgba(255,255,255,.06)}
-.scroll-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.nav{position:sticky;top:0;z-index:70;background:rgba(4,6,15,.55);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:padding .25s,background .25s,border-color .25s,box-shadow .25s}
+.nav.scrolled{padding:10px 24px;background:rgba(4,6,15,.9);border-bottom-color:var(--line);box-shadow:0 12px 40px -24px rgba(0,0,0,.9)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .card-tools{display:flex;gap:6px}
 .icon-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font-size:14px;line-height:1}
@@ -322,15 +313,12 @@ html.lenis,html.lenis body{height:auto}
 .completion-badge{display:flex;align-items:center;gap:12px;margin-top:18px;padding:14px 18px;border-radius:14px;border:1px solid var(--accent);background:rgba(93,240,168,.1)}
 .completion-badge strong{display:block;color:var(--accent);font-size:14px}
 .completion-badge div span{font-size:13px;color:var(--muted)}
-.faq-item summary span{flex:1}
-.faq-item .icon-btn{flex-shrink:0}
 .newsletter{max-width:620px;margin:28px auto 0;text-align:center}
 .newsletter label{display:block;font-size:14px;color:#d8deed;margin-bottom:12px;font-weight:600}
 .newsletter-row{display:flex;gap:10px}
 .newsletter-row input{flex:1;min-width:0;padding:12px 16px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;outline:none}
 .newsletter-note{margin-top:10px;font-size:12px;color:var(--muted-2)}
 .proof .section-head{margin-bottom:36px}
-.quote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .quote{margin:0;padding:24px}
 .quote blockquote{margin:0;font-size:15px;line-height:1.6;color:#d8deed}
 .quote figcaption{margin-top:16px;font-size:12px;color:var(--muted-2);letter-spacing:.04em}
@@ -340,5 +328,16 @@ html.lenis,html.lenis body{height:auto}
 .shortcuts-card h2{font-size:24px;margin-bottom:18px}
 .shortcuts-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--muted)}
 .shortcuts-card kbd{display:inline-block;min-width:28px;margin-right:10px;padding:4px 8px;border-radius:7px;border:1px solid var(--line-strong);background:rgba(255,255,255,.06);color:var(--accent);font:inherit;font-weight:700;text-align:center}
-@media(max-width:980px){.quote-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.glossary-grid{grid-template-columns:1fr}.newsletter-row{flex-direction:column}.newsletter-row .btn{justify-content:center}}
+
+/* Sticky-nav companion polish */
+.stat-value[data-count]{font-variant-numeric:tabular-nums}
+.quote-rotator{max-width:820px;margin:0 auto;text-align:center}
+.quote-rotator .quote{margin:0 auto;max-width:820px;min-height:190px;display:flex;flex-direction:column;justify-content:center}
+.quote-rotator blockquote{margin:0;font-size:clamp(17px,2vw,21px);line-height:1.6;color:#d8deed}
+.quote-rotator figcaption{margin-top:18px;font-size:12px;letter-spacing:.04em;color:var(--muted-2)}
+.quote-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}
+.quote-controls button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font-size:16px;line-height:1}
+.quote-controls button:hover{color:var(--accent);border-color:var(--accent)}
+.quote-controls i{display:block;width:7px;height:7px;border-radius:50%;background:var(--muted-2);opacity:.55;transition:opacity .2s,background .2s,transform .2s}
+.quote-controls i.active{background:var(--accent);opacity:1;transform:scale(1.25)}

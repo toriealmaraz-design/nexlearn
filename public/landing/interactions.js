@@ -88,36 +88,29 @@
   }
   savedOnly?.addEventListener("click", toggleSavedOnly);
 
-  // Searchable guides and FAQ
-  function wireSearch(inputSelector, countSelector, emptySelector, itemSelector, label, isGuide) {
-    const input = one(inputSelector);
-    const count = one(countSelector);
-    const empty = one(emptySelector);
-    const items = all(itemSelector);
-    if (!input || !count || !empty) return () => {};
+  // Searchable guides
+  const guideInput = one("#guide-search");
+  const guideCount = one("#guide-count");
+  const guideEmpty = one("#guide-empty");
+  const guideCards = all(".guide-card");
 
-    function filter() {
-      const term = input.value.trim().toLowerCase();
-      let visible = 0;
-      items.forEach((item) => {
-        const haystack = `${item.textContent} ${item.dataset.guide || item.dataset.faq || ""}`.toLowerCase();
-        const textMatch = !term || haystack.includes(term);
-        const savedMatch = !isGuide || !showSavedOnly || saved.has(item.id);
-        const match = textMatch && savedMatch;
-        item.hidden = !match;
-        if (match) visible += 1;
-      });
-      count.textContent = `${visible} ${label}${visible === 1 ? "" : "s"}`;
-      empty.hidden = visible !== 0;
-    }
-
-    input.addEventListener("input", filter);
-    filter();
-    return filter;
+  function filterGuides() {
+    if (!guideInput || !guideCount || !guideEmpty) return;
+    const term = guideInput.value.trim().toLowerCase();
+    let visible = 0;
+    guideCards.forEach((item) => {
+      const haystack = `${item.textContent} ${item.dataset.guide || ""}`.toLowerCase();
+      const textMatch = !term || haystack.includes(term);
+      const savedMatch = !showSavedOnly || saved.has(item.id);
+      const match = textMatch && savedMatch;
+      item.hidden = !match;
+      if (match) visible += 1;
+    });
+    guideCount.textContent = `${visible} ${visible === 1 ? "guide" : "guides"}`;
+    guideEmpty.hidden = visible !== 0;
   }
-
-  const filterGuides = wireSearch("#guide-search", "#guide-count", "#guide-empty", ".guide-card", "guide", true);
-  wireSearch("#faq-search", "#faq-count", "#faq-empty", ".faq-item", "question", false);
+  guideInput?.addEventListener("input", filterGuides);
+  filterGuides();
   paintBookmarks();
 
   // Shareable links
@@ -252,19 +245,79 @@
   all("[data-open-shortcuts]").forEach((button) => button.addEventListener("click", () => setShortcuts(true)));
   all("[data-close-shortcuts]").forEach((button) => button.addEventListener("click", () => setShortcuts(false)));
 
-  // Scroll progress + back to top
-  const scrollFill = one("#scroll-progress-fill");
+  // Sticky compact nav and back to top (scroll progress is lesson-only)
+  const nav = one("#landing-nav");
   const backToTop = one("#back-to-top");
   function onScroll() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const percent = max > 0 ? (window.scrollY / max) * 100 : 0;
-    if (scrollFill) scrollFill.style.width = `${percent}%`;
+    nav?.classList.toggle("scrolled", window.scrollY > 24);
     backToTop?.toggleAttribute("hidden", window.scrollY < 600);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
   onScroll();
   backToTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  // Animated stat counters
+  function animateCounter(element) {
+    if (element.dataset.counted === "true") return;
+    element.dataset.counted = "true";
+    const target = Number(element.dataset.count || "0");
+    const suffix = element.dataset.suffix || "";
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now) => {
+      const ratio = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - ratio, 3);
+      element.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (ratio < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const counters = all("[data-count]");
+  if ("IntersectionObserver" in window) {
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        animateCounter(entry.target);
+        counterObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.4 });
+    counters.forEach((counter) => counterObserver.observe(counter));
+  } else {
+    counters.forEach(animateCounter);
+  }
+
+  // Testimonial rotator
+  const rotator = one("#quote-rotator");
+  const quoteItems = all("[data-quote]", rotator || document);
+  const quoteDots = all("i", one("#quote-dots", rotator || document) || document);
+  let quoteIndex = 0;
+  let quoteTimer;
+
+  function showQuote(index) {
+    if (quoteItems.length === 0) return;
+    quoteIndex = (index + quoteItems.length) % quoteItems.length;
+    quoteItems.forEach((item, itemIndex) => {
+      const active = itemIndex === quoteIndex;
+      item.classList.toggle("active", active);
+      item.toggleAttribute("hidden", !active);
+    });
+    quoteDots.forEach((dot, dotIndex) => dot.classList.toggle("active", dotIndex === quoteIndex));
+  }
+  function startQuotes() {
+    window.clearInterval(quoteTimer);
+    if (quoteItems.length > 1) quoteTimer = window.setInterval(() => showQuote(quoteIndex + 1), 6000);
+  }
+  one("[data-quote-prev]", rotator || document)?.addEventListener("click", () => {
+    showQuote(quoteIndex - 1);
+    startQuotes();
+  });
+  one("[data-quote-next]", rotator || document)?.addEventListener("click", () => {
+    showQuote(quoteIndex + 1);
+    startQuotes();
+  });
+  rotator?.addEventListener("mouseenter", () => window.clearInterval(quoteTimer));
+  rotator?.addEventListener("mouseleave", startQuotes);
+  startQuotes();
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

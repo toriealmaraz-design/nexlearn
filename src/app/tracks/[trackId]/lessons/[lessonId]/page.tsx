@@ -6,6 +6,9 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import type { Session } from "next-auth";
 import SelfAuditChecklist from "@/components/self-audit-checklist";
+import LessonNotes from "@/components/lesson-notes";
+import LessonScrollProgress from "@/components/lesson-scroll-progress";
+import LessonTools from "@/components/lesson-tools";
 import { getCurriculumPhase } from "@/lib/curriculum-phases";
 import { db } from "@/lib/db";
 import { chapters, lessons, tracks, userProgress } from "@/lib/schema";
@@ -86,7 +89,8 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
-      <div className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--muted-2)]">
+      <LessonScrollProgress />
+      <div className="lesson-breadcrumbs mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--muted-2)]">
         <Link href="/tracks" className="transition hover:text-[var(--accent)]">Tracks</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/tracks/${trackId}`} className="max-w-56 truncate transition hover:text-[var(--accent)]">{track.title}</Link>
@@ -100,6 +104,8 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
         {lesson.description && <p className="mt-4 text-base leading-7 text-[var(--muted)]">{lesson.description}</p>}
         <p className="mt-4 text-sm text-[var(--muted-2)]">Read at your own pace. Sign in is optional and only saves your progress.</p>
       </header>
+
+      <LessonTools />
 
       {session?.user && allChapters.length > 0 && (
         <section className="mb-8 max-w-3xl rounded-xl border border-[var(--line)] bg-[var(--glass)] p-4" aria-label="Learning progress">
@@ -127,7 +133,7 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
 
       <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
         {allChapters.length > 0 && (
-          <aside className="hidden lg:block">
+          <aside className="lesson-sidebar hidden lg:block">
             <nav aria-label="Lesson sections" className="sticky top-24 rounded-xl border border-[var(--line)] bg-[var(--glass)] p-4">
               <h2 className="mb-3 text-sm font-semibold text-[var(--foreground)]">In this module</h2>
               <ol className="flex flex-col gap-1">
@@ -171,7 +177,7 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
               )}
 
               {activeChapter.contentBody ? (
-                <div className="mb-8 whitespace-pre-wrap break-words text-[15px] leading-7 text-[var(--muted)]">{activeChapter.contentBody}</div>
+                <div className="lesson-copy mb-8 whitespace-pre-wrap break-words text-[15px] leading-7 text-[var(--muted)]">{activeChapter.contentBody}</div>
               ) : (
                 <p className="mb-8 text-sm text-[var(--muted-2)]">Lesson text is being prepared for this section.</p>
               )}
@@ -206,6 +212,8 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
                   loginHref={`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                 />
               )}
+
+              {activeChapter && <LessonNotes chapterId={activeChapter.id} />}
 
               <nav aria-label="Module navigation" className="mt-8 flex items-center justify-between gap-4 border-t border-[var(--line)] pt-5">
                 {previousChapter ? (

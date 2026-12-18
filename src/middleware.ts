@@ -11,6 +11,8 @@ export default auth((req) => {
 
   if (
     pathname === "/" ||
+    pathname === "/faq" ||
+    pathname === "/how-it-works" ||
     pathname === "/tracks" ||
     pathname.startsWith("/tracks/") ||
     pathname === "/login" ||

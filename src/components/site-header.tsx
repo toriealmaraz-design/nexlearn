@@ -17,7 +17,8 @@ export default function SiteHeader() {
           <span aria-hidden="true" className="mr-2 text-[var(--accent)]">▲</span>NexLearn
         </Link>
         <div className="flex items-center gap-4 text-sm sm:gap-6">
-          <Link href="/#route-heading" className="hidden text-[var(--muted)] transition hover:text-[var(--foreground)] sm:inline">How it works</Link>
+          <Link href="/how-it-works" className="hidden text-[var(--muted)] transition hover:text-[var(--foreground)] sm:inline">How it works</Link>
+          <Link href="/faq" className="hidden text-[var(--muted)] transition hover:text-[var(--foreground)] sm:inline">FAQ</Link>
           <Link href="/tracks" className="text-[var(--muted)] transition hover:text-[var(--foreground)]">Tracks</Link>
           <NavUser />
         </div>
