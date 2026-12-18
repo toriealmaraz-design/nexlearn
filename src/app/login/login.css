@@ -1,0 +1,189 @@
+.auth-shell {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.auth-shell::before,
+.auth-shell::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  border-radius: 46% 54% 58% 42% / 52% 42% 58% 48%;
+  filter: blur(90px);
+  opacity: 0.28;
+  animation: auth-blob 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.auth-shell::before {
+  top: -120px;
+  left: -110px;
+  background: #12b7d4;
+}
+
+.auth-shell::after {
+  right: -130px;
+  bottom: -150px;
+  background: #6d3bf5;
+  animation-delay: -7s;
+}
+
+@keyframes auth-blob {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); border-radius: 46% 54% 58% 42% / 52% 42% 58% 48%; }
+  100% { transform: translate3d(40px, 30px, 0) scale(1.15) rotate(22deg); border-radius: 58% 42% 44% 56% / 42% 58% 42% 58%; }
+}
+
+.auth-card {
+  transform-origin: center center;
+  animation: auth-morph-in 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  will-change: transform, opacity, filter, border-radius;
+}
+
+@keyframes auth-morph-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(24px) scale(0.92) rotateX(8deg);
+    border-radius: 34px;
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) scale(1) rotateX(0);
+    border-radius: 20px;
+    filter: blur(0);
+  }
+}
+
+@keyframes auth-morph-out {
+  from {
+    opacity: 1;
+    transform: perspective(900px) translateY(0) scale(1) rotateX(0);
+    border-radius: 20px;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: perspective(900px) translateY(-12px) scale(0.94) rotateX(-6deg);
+    border-radius: 36px;
+    filter: blur(9px);
+  }
+}
+
+.auth-card.is-morphing-out { animation: auth-morph-out 0.22s ease-in forwards; }
+.auth-card.is-morphing-in { animation: auth-morph-in 0.36s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.auth-card.is-leaving { animation: auth-morph-out 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.auth-card.has-error { animation: auth-shake 0.36s ease-in-out; }
+
+@keyframes auth-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+.auth-mode-button {
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.2, 1), background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-mode-button[aria-selected="true"] {
+  animation: auth-tab-pop 0.38s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes auth-tab-pop {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+.auth-input {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.auth-input:focus {
+  transform: translateY(-1px);
+}
+
+.auth-submit,
+.auth-google {
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1), filter 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.auth-submit:hover:not(:disabled),
+.auth-google:hover {
+  transform: translateY(-2px);
+}
+
+.auth-submit:active:not(:disabled),
+.auth-google:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.auth-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+.auth-strength-track {
+  display: flex;
+  gap: 5px;
+}
+
+.auth-strength-track span {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(150, 175, 230, 0.16);
+  transition: background-color 0.35s ease, transform 0.35s ease;
+}
+
+.auth-strength-item {
+  animation: auth-fade-up 0.35s ease both;
+}
+
+@keyframes auth-fade-up {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+.field-error {
+  animation: auth-fade-up 0.3s ease both;
+}
+
+.auth-back {
+  transition: color 0.25s ease, letter-spacing 0.25s ease;
+}
+
+.auth-back:hover {
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-shell::before,
+  .auth-shell::after,
+  .auth-card,
+  .auth-card.is-morphing-out,
+  .auth-card.is-morphing-in,
+  .auth-card.is-leaving,
+  .auth-card.has-error,
+  .auth-mode-button,
+  .auth-strength-item,
+  .field-error,
+  .auth-spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .auth-card { opacity: 1; transform: none; filter: none; }
+}

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import LoginClient from "./login-client";
+import "./login.css";
 
 export default function LoginPage() {
   const googleAuthEnabled = Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
