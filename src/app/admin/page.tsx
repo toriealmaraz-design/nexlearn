@@ -21,8 +21,8 @@ async function AdminContent() {
     return (
       <div className="max-w-lg mx-auto px-4 py-20 text-center">
         <h1 className="mb-4 text-2xl font-bold">Admin Access Required</h1>
-        <p className="text-[#9aa6c4]">You need admin privileges to access the Presentation Engine.</p>
-        <p className="mt-4 text-sm text-[#6b7796]">Signed in as {session.user.email}</p>
+        <p className="text-[var(--muted)]">You need admin privileges to access the Presentation Engine.</p>
+        <p className="mt-4 text-sm text-[var(--muted-2)]">Signed in as {session.user.email}</p>
       </div>
     );
   }
@@ -42,7 +42,7 @@ async function AdminContent() {
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-16 text-[#6b7796]">Loading admin...</div>}>
+    <Suspense fallback={<div className="max-w-4xl mx-auto px-4 py-16 text-[var(--muted-2)]">Loading admin...</div>}>
       <AdminContent />
     </Suspense>
   );
