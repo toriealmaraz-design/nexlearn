@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 
@@ -9,19 +9,19 @@ type Mode = "sign-in" | "sign-up";
 type Phase = "idle" | "out" | "in";
 
 function MailIcon() {
-  return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;
+  return <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>;
 }
 
 function LockIcon() {
-  return <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>;
+  return <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>;
 }
 
 function EyeIcon({ hidden }: { hidden: boolean }) {
-  return hidden ? <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 3 21 21" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 4.2A10.8 10.8 0 0 1 12 4c5 0 8.5 4 9.5 6a12.7 12.7 0 0 1-3.1 3.6M6.2 6.2C3.9 7.8 2.7 10 2.5 10c1 2 4.5 6 9.5 6 .8 0 1.6-.1 2.3-.3" /></svg> : <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>;
+  return hidden ? <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 3 21 21" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 4.2A10.8 10.8 0 0 1 12 4c5 0 8.5 4 9.5 6a12.7 12.7 0 0 1-3.1 3.6M6.2 6.2C3.9 7.8 2.7 10 2.5 10c1 2 4.5 6 9.5 6 .8 0 1.6-.1 2.3-.3" /></svg> : <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>;
 }
 
 function GoogleIcon() {
-  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;
+  return <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>;
 }
 
 function getPasswordStrength(password: string) {
@@ -31,8 +31,36 @@ function getPasswordStrength(password: string) {
   if (/\d/.test(password)) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
   const labels = ["Add a password", "Weak", "Okay", "Strong", "Excellent"];
-  const colors = ["#6b7796", "#fb7185", "#fbbf24", "#5df0a8", "#12d7ed"];
-  return { score, label: labels[score] || labels[0], color: colors[score] || colors[0] };
+  return { score, label: labels[score] || labels[0] };
+}
+
+function makeStrongPassword() {
+  const groups = [
+    "abcdefghjkmnpqrstuvwxyz",
+    "ABCDEFGHJKLMNPQRSTUVWXYZ",
+    "23456789",
+    "!@#$%^&*",
+  ];
+  const all = groups.join("");
+  const values = new Uint32Array(32);
+
+  if (window.crypto?.getRandomValues) {
+    window.crypto.getRandomValues(values);
+  } else {
+    for (let index = 0; index < values.length; index += 1) {
+      values[index] = Math.floor(Math.random() * 0x100000000);
+    }
+  }
+
+  const chars = groups.map((group, index) => group[values[index] % group.length]);
+  for (let index = chars.length; index < 16; index += 1) {
+    chars.push(all[values[index] % all.length]);
+  }
+  for (let index = chars.length - 1; index > 0; index -= 1) {
+    const swap = values[index + 16] % (index + 1);
+    [chars[index], chars[swap]] = [chars[swap], chars[index]];
+  }
+  return chars.join("");
 }
 
 export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: boolean }) {
@@ -43,12 +71,14 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
   const [phase, setPhase] = useState<Phase>("idle");
   const [leaving, setLeaving] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState("");
 
   useEffect(() => {
     try {
@@ -69,9 +99,11 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
       setPendingMode(null);
       setPhase("in");
       setError("");
+      setStatus("");
       setAttempted(false);
       setPassword("");
       setShowPassword(false);
+      setCapsLock(false);
     }, 220);
     return () => window.clearTimeout(timer);
   }, [phase, pendingMode]);
@@ -81,6 +113,12 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
     const timer = window.setTimeout(() => setPhase("idle"), 380);
     return () => window.clearTimeout(timer);
   }, [phase]);
+
+  useEffect(() => {
+    if (!status) return;
+    const timer = window.setTimeout(() => setStatus(""), 2600);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   const strength = getPasswordStrength(password);
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -100,13 +138,40 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
   }
 
   function morphTo(destination: string) {
+    if (leaving) return;
     setLeaving(true);
     window.setTimeout(() => window.location.assign(destination), 420);
   }
 
+  function handleExitLink(event: ReactMouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    morphTo(event.currentTarget.href);
+  }
+
+  function handleCapsLock(event: ReactKeyboardEvent<HTMLInputElement>) {
+    setCapsLock(event.getModifierState("CapsLock"));
+  }
+
+  function generatePassword() {
+    const generated = makeStrongPassword();
+    setPassword(generated);
+    setShowPassword(true);
+    setError("");
+    setAttempted(false);
+    setStatus("Strong password generated");
+
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(generated)
+        .then(() => setStatus("Strong password generated and copied"))
+        .catch(() => setStatus("Strong password generated"));
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if ((event.nativeEvent as KeyboardEvent).isComposing || (event.nativeEvent as KeyboardEvent).keyCode === 229) return;
+    const native = event.nativeEvent as KeyboardEvent;
+    if (native.isComposing || native.keyCode === 229) return;
 
     setAttempted(true);
     setError("");
@@ -157,11 +222,18 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
 
   return (
     <main className="auth-shell flex min-h-[calc(100vh-80px)] items-center justify-center px-4 py-10">
-      <section className={`${cardClasses} w-full max-w-[448px] rounded-[20px] border border-[rgba(150,175,230,.22)] bg-[linear-gradient(135deg,rgba(20,30,45,.94),rgba(27,20,67,.9))] px-8 py-5 shadow-[0_24px_80px_rgba(0,0,0,.28)] sm:px-8`} aria-labelledby="auth-title">
-        <h1 id="auth-title" className="text-center text-[23px] font-semibold tracking-[-.02em]">{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
-        <p className="mt-2 text-center text-sm text-[#9aa6c4]">{mode === "sign-in" ? "Sign in to access your workspace" : "Start learning with NexLearn"}</p>
+      <section className={cardClasses} aria-labelledby="auth-title">
+        <div className="auth-eyebrow">NexLearn access</div>
+        <h1 id="auth-title" className="auth-title">{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
+        <p className="auth-subtitle">{mode === "sign-in" ? "Sign in to keep everything in sync" : "Start learning with NexLearn"}</p>
 
-        <div className="mt-7 grid grid-cols-2 rounded-[14px] bg-[rgba(94,96,145,.2)] p-1" role="tablist" aria-label="Account mode">
+        <div className="auth-perks" aria-label="What signing in unlocks">
+          <span className="auth-perk">Saved progress</span>
+          <span className="auth-perk">Bookmarks</span>
+          <span className="auth-perk">Lesson notes</span>
+        </div>
+
+        <div className="auth-tabs" role="tablist" aria-label="Account mode">
           {(["sign-in", "sign-up"] as const).map((value) => (
             <button
               key={value}
@@ -169,7 +241,7 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
               role="tab"
               aria-selected={mode === value}
               onClick={() => changeMode(value)}
-              className={`auth-mode-button rounded-[11px] py-3 text-sm font-semibold ${mode === value ? "bg-[#12b7d4] text-white shadow-[0_0_0_3px_rgba(18,183,212,.12)]" : "text-[#9aa6c4] hover:text-white"}`}
+              className="auth-mode-button"
             >
               {value === "sign-in" ? "Sign In" : "Sign Up"}
             </button>
@@ -178,97 +250,106 @@ export default function LoginClient({ googleAuthEnabled }: { googleAuthEnabled: 
 
         {googleAuthEnabled && (
           <>
-            <button type="button" onClick={handleGoogle} className="auth-google mt-6 flex w-full items-center justify-center gap-3 rounded-[14px] bg-white py-3.5 text-sm font-semibold text-[#182039] hover:bg-[#f1f3f8] focus:outline-none focus:ring-2 focus:ring-[#12b7d4] focus:ring-offset-2 focus:ring-offset-[#172131]"><GoogleIcon />Continue with Google</button>
-            <div className="my-7 flex items-center gap-4 text-xs text-[#6b7796]" aria-hidden="true"><span className="h-px flex-1 bg-[rgba(150,175,230,.14)]" />OR<span className="h-px flex-1 bg-[rgba(150,175,230,.14)]" /></div>
+            <button type="button" onClick={handleGoogle} className="auth-google"><GoogleIcon />Continue with Google</button>
+            <div className="auth-divider" aria-hidden="true">OR</div>
           </>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4" aria-busy={submitting}>
-          <div>
-            <label className="relative block">
+        <form onSubmit={handleSubmit} noValidate className="auth-form" aria-busy={submitting}>
+          <div className="auth-field">
+            <label className="block">
               <span className="sr-only">Email address</span>
-              <MailIcon />
+              <span className="auth-input-icon"><MailIcon /></span>
               <input
                 type="email"
+                name="email"
                 autoComplete="email"
                 placeholder="Email address"
                 value={email}
                 onChange={(event) => { setEmail(event.target.value); setError(""); }}
-                className="auth-input h-12 w-full rounded-[14px] border border-[rgba(150,175,230,.22)] bg-[rgba(55,62,92,.42)] pl-12 pr-4 text-sm text-white outline-none placeholder:text-[#7180a2] focus:border-[#12b7d4] focus:ring-2 focus:ring-[#12b7d4]/20"
+                className="auth-input"
               />
             </label>
-            {attempted && !emailValid && <p className="field-error mt-1.5 text-xs text-rose-300">Enter a valid email address.</p>}
+            {attempted && !emailValid && <p className="auth-field-error">Enter a valid email address.</p>}
           </div>
 
-          <div>
-            <label className="relative block">
+          <div className="auth-field">
+            <label className="block">
               <span className="sr-only">Password</span>
-              <LockIcon />
+              <span className="auth-input-icon"><LockIcon /></span>
               <input
                 type={showPassword ? "text" : "password"}
+                name="password"
                 autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
                 placeholder="Password"
                 value={password}
                 onChange={(event) => { setPassword(event.target.value); setError(""); }}
-                className="auth-input h-12 w-full rounded-[14px] border border-[rgba(150,175,230,.22)] bg-[rgba(55,62,92,.42)] pl-12 pr-12 text-sm text-white outline-none placeholder:text-[#7180a2] focus:border-[#12b7d4] focus:ring-2 focus:ring-[#12b7d4]/20"
+                onKeyDown={handleCapsLock}
+                onKeyUp={handleCapsLock}
+                onBlur={() => setCapsLock(false)}
+                className="auth-input"
                 required
               />
-              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)} className="absolute right-3 top-3 text-[#7180a2] hover:text-white"><EyeIcon hidden={showPassword} /></button>
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)} className="auth-input-toggle"><EyeIcon hidden={showPassword} /></button>
             </label>
-            {attempted && !passwordValid && <p className="field-error mt-1.5 text-xs text-rose-300">{mode === "sign-up" ? "Use at least 8 characters." : "Enter your password."}</p>}
+            {attempted && !passwordValid && <p className="auth-field-error">{mode === "sign-up" ? "Use at least 8 characters." : "Enter your password."}</p>}
+            {capsLock && <p className="auth-caps" role="status">Caps Lock is on</p>}
           </div>
 
           {mode === "sign-up" && (
-            <div className="auth-strength" aria-live="polite">
-              <div className="flex items-center justify-between text-[11px] text-[#9aa6c4]">
+            <div className="auth-strength" data-score={strength.score} aria-live="polite">
+              <div className="auth-strength-head">
                 <span>Password strength</span>
-                <span style={{ color: strength.color }}>{strength.label}</span>
+                <span className="auth-strength-label">{strength.label}</span>
               </div>
-              <div className="auth-strength-track mt-2" aria-hidden="true">
+              <div className="auth-strength-track" aria-hidden="true">
                 {[0, 1, 2, 3].map((index) => (
-                  <span key={index} style={index < strength.score ? { backgroundColor: strength.color, transform: "scaleY(1.2)" } : undefined} />
+                  <span key={index} className={index < strength.score ? "is-filled" : undefined} />
                 ))}
               </div>
-              <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-[#7180a2]">
+              <ul className="auth-strength-list">
                 {passwordRequirements.map((requirement) => (
-                  <li key={requirement.label} className={`auth-strength-item ${requirement.ok ? "text-[#5df0a8]" : ""}`}>
+                  <li key={requirement.label} className={requirement.ok ? "is-ok" : undefined}>
                     {requirement.ok ? "✓" : "○"} {requirement.label}
                   </li>
                 ))}
               </ul>
+              <button type="button" onClick={generatePassword} className="auth-generate">Generate a strong password</button>
             </div>
           )}
 
-          {error && <p role="alert" className="field-error text-sm text-rose-300">{error}</p>}
+          {error && <p role="alert" className="auth-error">{error}</p>}
 
           {mode === "sign-in" && (
-            <div className="flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-xs text-[#9aa6c4]">
+            <div className="auth-row">
+              <label className="auth-remember">
                 <input
                   type="checkbox"
                   checked={remember}
                   onChange={(event) => setRemember(event.target.checked)}
-                  className="size-3.5 accent-[#12b7d4]"
                 />
                 Remember my email
               </label>
-              <a href="mailto:support@nexlearn.com?subject=Sign-in%20help" className="text-xs font-medium text-[#12d7ed] hover:text-white">Forgot password?</a>
+              <a href="mailto:support@nexlearn.com?subject=Sign-in%20help" className="auth-link">Forgot password?</a>
             </div>
           )}
 
           <button
             type="submit"
             disabled={submitting || leaving}
-            className="auth-submit flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-gradient-to-r from-[#10b8d2] via-[#087ae9] to-[#3014f2] text-sm font-semibold text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#12b7d4] disabled:cursor-wait disabled:opacity-70"
+            className="auth-submit"
           >
             {submitting && <span className="auth-spinner" aria-hidden="true" />}
             {submitting ? (mode === "sign-in" ? "Signing in…" : "Creating account…") : (mode === "sign-in" ? "Sign In" : "Create Account")}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#6b7796]">Staff accounts only. Clients don&apos;t need to sign in.</p>
-        <a href="/" className="auth-back mt-5 block text-center text-sm text-[#12d7ed] hover:text-white">Back to main site</a>
+        <p className="auth-note">Browse freely. Sign in only to save progress.</p>
+        <a href="/" onClick={handleExitLink} className="auth-back">Back to main site</a>
+        <a href="/tracks" onClick={handleExitLink} className="auth-browse">Browse tracks without signing in</a>
       </section>
+
+      {status && <p className="auth-status" role="status" aria-live="polite">{status}</p>}
     </main>
   );
 }
