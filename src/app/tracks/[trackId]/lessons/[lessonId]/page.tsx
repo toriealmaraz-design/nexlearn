@@ -101,6 +101,11 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
       <header className="mb-8 max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[.15em] text-[var(--accent)]">{phase.label} · {lesson.orderIndex !== null ? `Module ${String(lesson.orderIndex + 1).padStart(2, "0")}` : "Module"}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{lesson.title}</h1>
+        {lesson.isFree ? (
+          <p className="mt-2 text-sm text-[var(--accent)]">Free access</p>
+        ) : (
+          <p className="mt-2 text-sm text-[var(--accent)]">GH₵ {lesson.price}</p>
+        )}
         {lesson.description && <p className="mt-4 text-base leading-7 text-[var(--muted)]">{lesson.description}</p>}
         <p className="mt-4 text-sm text-[var(--muted-2)]">Read at your own pace. Sign in is optional and only saves your progress.</p>
       </header>

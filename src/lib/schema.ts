@@ -9,6 +9,9 @@ export const tracks = pgTable("tracks", {
   trackType: text("track_type").notNull().$type<"internal" | "affiliate">(),
   coverImageUrl: text("cover_image_url"),
   orderIndex: integer("order_index").default(0),
+  isFree: boolean("is_free").default(true),
+  price: integer("price").default(0), // in Ghana Cedis (GH₵), 0 means free
+  creatorId: uuid("creator_id").references(() => users.id, { onDelete: "set null" } as const),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
@@ -22,6 +25,8 @@ export const lessons = pgTable("lessons", {
   orderIndex: integer("order_index").default(0),
   isPublished: boolean("is_published").default(false),
   phase: text("phase").$type<CurriculumPhase>().notNull().default("foundations"),
+  isFree: boolean("is_free").default(true),
+  price: integer("price").default(0), // in Ghana Cedis (GH₵), 0 means free
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
@@ -37,6 +42,8 @@ export const chapters = pgTable("chapters", {
   affiliateLink: text("affiliate_link"),   // Grodigital link
   durationMinutes: integer("duration_minutes").default(0),
   orderIndex: integer("order_index").default(0),
+  isFree: boolean("is_free").default(true),
+  price: integer("price").default(0), // in Ghana Cedis (GH₵), 0 means free
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

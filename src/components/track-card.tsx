@@ -28,6 +28,11 @@ export default function TrackCard({ item }: TrackCardProps) {
         </span>
       </div>
 
+      {item.track.isFree ? (
+        <span className="mt-2 inline-block text-xs font-medium text-[var(--accent)] bg-[var(--accent-ink)] px-2 py-1 rounded">Free</span>
+      ) : (
+        <span className="mt-2 inline-block text-xs font-medium text-[var(--accent-2)] bg-[var(--accent-ink)] px-2 py-1 rounded">GH₵ {item.track.price}</span>
+      )}
       <h3 className="mt-6 text-xl font-semibold tracking-tight text-[var(--foreground)] transition group-hover:text-[var(--accent)]">
         {item.track.title}
       </h3>

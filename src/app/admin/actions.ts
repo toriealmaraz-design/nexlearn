@@ -72,12 +72,12 @@ export async function getChapters(lessonId: string) {
   return db.select().from(chapters).where(eq(chapters.lessonId, validLessonId)).orderBy(asc(chapters.orderIndex));
 }
 
-export async function createTrack(title: string, trackType: string) {
+export async function createTrack(title: string, trackType: string, isFree?: boolean, price?: number) {
   await requireAdmin();
   const validTitle = requireText(title, "track title");
   if (trackType !== "internal" && trackType !== "affiliate") throw new Error("Invalid track type");
 
-  await db.insert(tracks).values({ title: validTitle, trackType, description: "" });
+  await db.insert(tracks).values({ title: validTitle, trackType, description: "", isFree: isFree ?? true, price: price ?? 0 });
   revalidateContent();
 }
 
@@ -88,6 +88,8 @@ export async function createLesson(data: {
   orderIndex?: number;
   isPublished?: boolean;
   phase?: CurriculumPhase;
+  isFree?: boolean;
+  price?: number;
 }) {
   await requireAdmin();
   const trackId = requireUuid(data?.trackId, "track ID");
@@ -99,7 +101,7 @@ export async function createLesson(data: {
   const [track] = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.id, trackId)).limit(1);
   if (!track) throw new Error("Track not found");
 
-  await db.insert(lessons).values({ trackId, title, description, orderIndex, isPublished, phase });
+  await db.insert(lessons).values({ trackId, title, description, orderIndex, isPublished, phase, isFree: data?.isFree ?? true, price: data?.price ?? 0 });
   revalidateContent();
 }
 
@@ -113,6 +115,8 @@ export async function updateLesson(id: string, data: Record<string, unknown>) {
   if (data.description !== undefined) updates.description = optionalText(data.description, "lesson description", 5_000);
   if (data.coverImageUrl !== undefined) updates.coverImageUrl = optionalText(data.coverImageUrl, "cover image URL", 2_000);
   if (data.orderIndex !== undefined) updates.orderIndex = nonNegativeInteger(data.orderIndex, "lesson order");
+  if (data.isFree !== undefined) updates.isFree = data?.isFree as boolean ?? true;
+  if (data.price !== undefined) updates.price = nonNegativeInteger(data?.price, "lesson price") ?? 0;
   if (data.isPublished !== undefined) updates.isPublished = requireBoolean(data.isPublished, "publish state");
   if (data.phase !== undefined) updates.phase = requirePhase(data.phase);
   if (Object.keys(updates).length === 0) throw new Error("No valid lesson fields provided");
@@ -138,6 +142,8 @@ export async function createChapter(data: {
   affiliateLink?: string;
   durationMinutes?: number;
   orderIndex?: number;
+  isFree?: boolean;
+  price?: number;
 }) {
   await requireAdmin();
   const lessonId = requireUuid(data?.lessonId, "lesson ID");
@@ -155,6 +161,8 @@ export async function createChapter(data: {
     affiliateLink: optionalText(data?.affiliateLink, "affiliate URL", 2_000),
     durationMinutes: nonNegativeInteger(data?.durationMinutes, "chapter duration", 0),
     orderIndex: nonNegativeInteger(data?.orderIndex, "chapter order", 0),
+    isFree: data?.isFree ?? true,
+    price: nonNegativeInteger(data?.price, "chapter price", 0),
   });
   revalidateContent();
 }
@@ -173,6 +181,8 @@ export async function updateChapter(id: string, data: Record<string, unknown>) {
   if (data.affiliateLink !== undefined) updates.affiliateLink = optionalText(data.affiliateLink, "affiliate URL", 2_000);
   if (data.durationMinutes !== undefined) updates.durationMinutes = nonNegativeInteger(data.durationMinutes, "chapter duration");
   if (data.orderIndex !== undefined) updates.orderIndex = nonNegativeInteger(data.orderIndex, "chapter order");
+  updates.isFree = data?.isFree as boolean ?? true;
+  updates.price = nonNegativeInteger(data?.price, "chapter price") as number ?? 0;
   if (Object.keys(updates).length === 0) throw new Error("No valid chapter fields provided");
 
   await db.update(chapters).set(updates).where(eq(chapters.id, chapterId));

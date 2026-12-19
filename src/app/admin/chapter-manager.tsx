@@ -146,6 +146,16 @@ export default function ChapterManager({ lesson, initialChapters }: ChapterManag
               <input type="number" min={0} max={100000} value={editing.orderIndex ?? chapters.length} onChange={(event) => setEditing({ ...editing, orderIndex: Number(event.target.value) })} className="min-h-11 rounded-lg border border-[var(--line-strong)] bg-[var(--background)] px-3 text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />
             </label>
           </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-2 text-sm text-[var(--muted)]">
+              Is Free?
+              <input type="checkbox" checked={editing.isFree !== false} onChange={(event) => setEditing({ ...editing, isFree: event.target.checked })} className="min-h-4 rounded bg-[var(--background)] px-2 text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />
+            </label>
+            <label className="flex flex-col gap-2 text-sm text-[var(--muted)]">
+              Price (GH₵)
+              <input type="number" min={0} max={100000} value={editing.price ?? 0} onChange={(event) => setEditing({ ...editing, price: Number(event.target.value) })} className="min-h-11 rounded-lg border border-[var(--line-strong)] bg-[var(--background)] px-3 text-[var(--foreground)] outline-none focus:border-[var(--accent)]" />
+            </label>
+          </div>
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={isPending} className="min-h-11 rounded-full bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] transition hover:bg-[var(--accent-2)] disabled:opacity-50">
               {isPending ? "Saving…" : "Save section"}

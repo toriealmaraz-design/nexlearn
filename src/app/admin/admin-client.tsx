@@ -109,11 +109,14 @@ export default function AdminDashboard({ initialTracks, initialLessons, initialC
       setError("Choose internal or affiliate for the track type.");
       return;
     }
+    const isFree = window.prompt("Is this track free? (true/false):", "true") === "true";
+    const priceInput = window.prompt("Price in GH₵ (0 for free):", "0");
+    const price = priceInput !== null ? Number(priceInput) : 0;
 
     startTransition(async () => {
       setError(null);
       try {
-        await createTrack(title, type);
+        await createTrack(title, type, isFree, price);
         const nextTracks = await getTracks();
         setTracks(nextTracks);
         const createdTrack = nextTracks.find((track) => track.title === title.trim());

@@ -74,6 +74,11 @@ async function TrackDetailContent({ params }: TrackPageProps) {
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{track.title}</h1>
         {track.description && <p className="mt-4 text-base leading-7 text-[var(--muted)]">{track.description}</p>}
+        {track.isFree ? (
+          <p className="mt-4 text-sm text-[var(--accent)]">Free access</p>
+        ) : (
+          <p className="mt-4 text-sm text-[var(--accent)]">GH₵ {track.price}</p>
+        )}
         <p className="mt-4 text-sm text-[var(--muted-2)]">Read any published module without signing in. Sign in only if you want progress saved.</p>
       </header>
 
