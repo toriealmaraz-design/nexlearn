@@ -12,6 +12,16 @@ type ProgressControlProps = {
   loginHref: string;
 };
 
+function saveProgressLocally(chapterId: string, completed: boolean) {
+  try {
+    const data = JSON.parse(localStorage.getItem("nexlearn_progress") || "{}");
+    data[chapterId] = completed;
+    localStorage.setItem("nexlearn_progress", JSON.stringify(data));
+  } catch (e) {
+    console.warn("Could not save progress locally", e);
+  }
+}
+
 export default function ProgressControl({ chapterId, completed: initialCompleted, isSignedIn, loginHref }: ProgressControlProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +36,7 @@ export default function ProgressControl({ chapterId, completed: initialCompleted
     startTransition(async () => {
       try {
         await setChapterCompleted(chapterId, nextCompleted);
+        saveProgressLocally(chapterId, nextCompleted);
         router.refresh();
       } catch (saveError) {
         setCompleted(!nextCompleted);

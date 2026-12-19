@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function LessonScrollProgress() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [progress, setProgress] = useState(0);
+  const chapterId = searchParams.get("chapter");
 
   useEffect(() => {
     const update = () => {
@@ -13,11 +20,24 @@ export default function LessonScrollProgress() {
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+
+    // Auto-save progress on page unload
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (chapterId && typeof window !== "undefined") {
+        void saveProgressToStorage(chapterId, Math.round(progress));
+      }
+      e.preventDefault();
+      e.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, []);
+  }, [chapterId, progress]);
 
   return (
     <div
@@ -34,4 +54,15 @@ export default function LessonScrollProgress() {
       />
     </div>
   );
+}
+
+async function saveProgressToStorage(chapterId: string, progressPercent: number) {
+  try {
+    // Store in localStorage for persistence across sessions
+    const data = JSON.parse(localStorage.getItem("nexlearn_progress") || "{}");
+    data[chapterId] = progressPercent;
+    localStorage.setItem("nexlearn_progress", JSON.stringify(data));
+  } catch (e) {
+    console.warn("Could not save progress", e);
+  }
 }

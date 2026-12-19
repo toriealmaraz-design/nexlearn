@@ -32,10 +32,11 @@ function optionalText(value: unknown, field: string, maxLength = 10_000) {
 
 function nonNegativeInteger(value: unknown, field: string, fallback = 0) {
   if (value === undefined || value === null) return fallback;
-  if (!Number.isInteger(value) || Number(value) < 0 || Number(value) > 100_000) {
-    throw new Error(`Invalid ${field}`);
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < 0 || num > 10_000) {
+    throw new Error(`Invalid ${field} (max 10,000 GH₵)`);
   }
-  return Number(value);
+  return num;
 }
 
 function requireBoolean(value: unknown, field: string) {

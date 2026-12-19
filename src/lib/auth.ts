@@ -1,9 +1,9 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { users } from "@/lib/schema";
+import { users, userProgress } from "@/lib/schema";
 import { verifyPassword } from "@/lib/password";
 import { isConfiguredAdminEmail } from "@/lib/admin-policy";
 
@@ -30,7 +30,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!email || !password) return null;
 
         const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
-        if (!user?.passwordHash || !(await verifyPassword(password, user.passwordHash))) return null;
+        if (!user?.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
+          return null;
+        }
 
         if (isConfiguredAdminEmail(email) && !user.isAdmin) {
           await db.update(users).set({ isAdmin: true }).where(eq(users.id, user.id));
@@ -51,15 +53,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ? {
         sessionToken: {
           name: "authjs.session-token",
-          options: { httpOnly: true, sameSite: "none", path: "/", secure: true },
+          options: { httpOnly: true, sameSite: "lax", path: "/", secure: true },
         },
         csrfToken: {
           name: "authjs.csrf-token",
-          options: { httpOnly: true, sameSite: "none", path: "/", secure: true },
+          options: { httpOnly: true, sameSite: "lax", path: "/", secure: true },
         },
         callbackUrl: {
           name: "authjs.callback-url",
-          options: { httpOnly: true, sameSite: "none", path: "/", secure: true },
+          options: { httpOnly: true, sameSite: "lax", path: "/", secure: true },
         },
       }
     : undefined,
