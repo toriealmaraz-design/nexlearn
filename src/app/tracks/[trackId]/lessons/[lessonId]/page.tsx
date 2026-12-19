@@ -107,6 +107,11 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
           <p className="mt-2 text-sm text-[var(--accent)]">GH₵ {lesson.price}</p>
         )}
         {lesson.description && <p className="mt-4 text-base leading-7 text-[var(--muted)]">{lesson.description}</p>}
+        {lesson.isFree ? (
+          <p className="mt-2 text-sm text-[var(--accent)]">Free access</p>
+        ) : (
+          <p className="mt-2 text-sm text-[var(--accent)]">GH₵ {lesson.price}</p>
+        )}
         <p className="mt-4 text-sm text-[var(--muted-2)]">Read at your own pace. Sign in is optional and only saves your progress.</p>
       </header>
 
