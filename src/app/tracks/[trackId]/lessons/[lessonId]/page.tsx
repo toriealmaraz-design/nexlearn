@@ -11,7 +11,7 @@ import LessonScrollProgress from "@/components/lesson-scroll-progress";
 import LessonTools from "@/components/lesson-tools";
 import { getCurriculumPhase } from "@/lib/curriculum-phases";
 import { db } from "@/lib/db";
-import { chapters, lessons, tracks, userProgress } from "@/lib/schema";
+import { chapters, lessons, tracks, userProgress, userPurchases } from "@/lib/schema";
 import type { Chapter, Lesson, Track } from "@/lib/types";
 import ProgressControl from "./progress-control";
 
@@ -31,6 +31,7 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
   let lesson: Lesson | undefined;
   let allChapters: Chapter[] = [];
   let session: Session | null = null;
+  let userId: string | undefined;
   const completedChapterIds = new Set<string>();
 
   try {
@@ -45,6 +46,59 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
     track = trackRows[0];
     lesson = lessonRows[0];
 
+    // Get user session and check access
+    session = await auth();
+    userId = session?.user?.id;
+
+    // If lesson is not free, user must have verified purchase
+    const requiresPayment = !lesson?.isFree;
+    let hasAccess = false;
+
+    if (requiresPayment && userId) {
+      const purchase = await db
+        .select()
+        .from(userPurchases)
+        .where(
+          and(
+            eq(userPurchases.userId, userId),
+            eq(userPurchases.itemType, "lesson"),
+            eq(userPurchases.itemId, lessonId),
+            eq(userPurchases.verified, true)
+          )
+        )
+        .limit(1);
+
+      hasAccess = purchase.length > 0;
+    }
+
+    if (requiresPayment && !hasAccess) {
+      // Show payment required state
+      return (
+        <div className="max-w-lg mx-auto py-12 text-center border rounded-2xl border-[var(--line)] bg-[var(--glass)] p-8">
+          <h1 className="mb-4 text-2xl font-bold">Purchase Required</h1>
+          <p className="text-[var(--muted)]">
+            You need to purchase access to this lesson.
+          </p>
+          <p className="mt-4 text-[var(--muted-2)]">
+            This lesson is part of a paid track. Would you like to purchase access?
+          </p>
+          <div className="mt-6">
+            <a
+              href="/login?callbackUrl=/tracks/{trackId}/lessons/{lessonId}"
+              className="rounded-full border border-[var(--accent)] bg-[var(--accent)] px-5 py-3 text-sm font-medium text-[var(--accent-ink)] transition hover:bg-[var(--accent-2)]"
+            >
+              Purchase Access
+            </a>
+            {lesson?.isFree && (
+              <p className="mt-4 text-[var(--muted-2)]">
+                This track is free! Sign in to access.
+              </p>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     if (track && lesson) {
       allChapters = await db
         .select()
@@ -52,7 +106,7 @@ async function LessonDetailContent({ params, searchParams }: LessonPageProps) {
         .where(eq(chapters.lessonId, lessonId))
         .orderBy(asc(chapters.orderIndex));
       session = await auth();
-      const userId = session?.user?.id;
+      userId = session?.user?.id;
 
       if (userId && allChapters.length > 0) {
         const completedRows = await db
