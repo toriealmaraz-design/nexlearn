@@ -1,11 +1,11 @@
 "use server";
 
-import { asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-access";
 import { CURRICULUM_PHASES, type CurriculumPhase } from "@/lib/curriculum-phases";
 import { db } from "@/lib/db";
-import { chapters, lessons, tracks } from "@/lib/schema";
+import { chapters, lessons, tracks, userPurchases } from "@/lib/schema";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -195,4 +195,149 @@ export async function deleteChapter(id: string) {
   const chapterId = requireUuid(id, "chapter ID");
   await db.delete(chapters).where(eq(chapters.id, chapterId));
   revalidateContent();
+}
+
+export async function purchaseTrack(userId: string, trackId: string, price: number) {
+  await requireAdmin();
+  const validUserId = requireUuid(userId, "user ID");
+  const validTrackId = requireUuid(trackId, "track ID");
+
+  // Check if already purchased
+  const [existing] = await db
+    .select()
+    .from(userPurchases)
+    .where(and(eq(userPurchases.userId, validUserId), eq(userPurchases.itemType, "track"), eq(userPurchases.itemId, validTrackId)))
+    .limit(1);
+
+  if (existing) return existing;
+
+  // Create purchase record
+  const [purchase] = await db
+    .insert(userPurchases)
+    .values({
+      userId: validUserId,
+      itemType: "track",
+      itemId: validTrackId,
+      pricePaid: price,
+    })
+    .returning();
+
+  revalidateContent();
+  return purchase;
+}
+
+export async function purchaseLesson(userId: string, lessonId: string, price: number) {
+  await requireAdmin();
+  const validUserId = requireUuid(userId, "user ID");
+  const validLessonId = requireUuid(lessonId, "lesson ID");
+
+  // Check if already purchased
+  const [existing] = await db
+    .select()
+    .from(userPurchases)
+    .where(and(eq(userPurchases.userId, validUserId), eq(userPurchases.itemType, "lesson"), eq(userPurchases.itemId, validLessonId)))
+    .limit(1);
+
+  if (existing) return existing;
+
+  // Create purchase record
+  const [purchase] = await db
+    .insert(userPurchases)
+    .values({
+      userId: validUserId,
+      itemType: "lesson",
+      itemId: validLessonId,
+      pricePaid: price,
+    })
+    .returning();
+
+  revalidateContent();
+  return purchase;
+}
+
+export async function purchaseChapter(userId: string, chapterId: string, price: number) {
+  await requireAdmin();
+  const validUserId = requireUuid(userId, "user ID");
+  const validChapterId = requireUuid(chapterId, "chapter ID");
+
+  // Check if already purchased
+  const [existing] = await db
+    .select()
+    .from(userPurchases)
+    .where(and(eq(userPurchases.userId, validUserId), eq(userPurchases.itemType, "chapter"), eq(userPurchases.itemId, validChapterId)))
+    .limit(1);
+
+  if (existing) return existing;
+
+  // Create purchase record
+  const [purchase] = await db
+    .insert(userPurchases)
+    .values({
+      userId: validUserId,
+      itemType: "chapter",
+      itemId: validChapterId,
+      pricePaid: price,
+    })
+    .returning();
+
+  revalidateContent();
+  return purchase;
+}
+
+export async function markPaymentVerified(reference: string) {
+  await requireAdmin();
+  const purchase = await db
+    .select()
+    .from(userPurchases)
+    .where(eq(userPurchases.id, reference))
+    .limit(1);
+
+  if (!purchase[0]) throw new Error("Purchase not found");
+
+  await db
+    .update(userPurchases)
+    .set({ verified: true })
+    .where(eq(userPurchases.id, reference));
+
+  revalidateContent();
+  return purchase[0];
+}
+
+export async function getUserPurchases(userId: string) {
+  await requireAdmin();
+  const validUserId = requireUuid(userId, "user ID");
+
+  return await db
+    .select({
+      itemId: userPurchases.itemId,
+      itemType: userPurchases.itemType,
+      pricePaid: userPurchases.pricePaid,
+      purchasedAt: userPurchases.purchasedAt,
+      verified: userPurchases.verified,
+    })
+    .from(userPurchases)
+    .where(eq(userPurchases.userId, validUserId))
+    .orderBy(desc(userPurchases.purchasedAt));
+}
+
+export async function checkAccess(userId: string, itemType: "track" | "lesson" | "chapter", itemId: string) {
+  await requireAdmin();
+  const validUserId = requireUuid(userId, "user ID");
+  const validItemId = requireUuid(itemId, "item ID");
+
+  // Check if user has a verified purchase
+  const [purchase] = await db
+    .select()
+    .from(userPurchases)
+    .where(
+      and(
+        eq(userPurchases.userId, validUserId),
+        eq(userPurchases.itemType, itemType),
+        eq(userPurchases.itemId, validItemId),
+        eq(userPurchases.verified, true)
+      )
+    )
+    .limit(1);
+
+  return !!purchase;
 }
