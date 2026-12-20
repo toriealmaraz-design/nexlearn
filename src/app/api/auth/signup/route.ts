@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
+import { eq } from "drizzle-orm";
 import { hashPassword } from "@/lib/password";
 import { isConfiguredAdminEmail } from "@/lib/admin-policy";
 
@@ -14,11 +15,23 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Use a valid email and a password between 8 and 128 characters." }, { status: 400 });
     }
 
+    // Check if user already exists
+    const [existingUser] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existingUser) {
+      return NextResponse.json({ error: "Account with this email already exists. Please use the sign-in form." }, { status: 400 });
+    }
+
+    const hashedPassword = await hashPassword(password);
     const [createdUser] = await db
       .insert(users)
       .values({
         email,
-        passwordHash: await hashPassword(password),
+        passwordHash: hashedPassword,
         isAdmin: isConfiguredAdminEmail(email),
       })
       .onConflictDoNothing({ target: users.email })
@@ -31,6 +44,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[v0] Email signup failed", error);
-    return NextResponse.json({ error: "Unable to create this account right now." }, { status: 500 });
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create this account right now." }, { status: 500 });
   }
 }
