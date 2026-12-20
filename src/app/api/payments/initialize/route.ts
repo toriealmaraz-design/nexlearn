@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { tracks, lessons, chapters } from "@/lib/schema";
-import { eq } from "drizzle-orm";
+import { tracks, lessons, chapters, userPurchases } from "@/lib/schema";
+import { and, eq } from "drizzle-orm";
 
 type PaymentItem = {
   isFree: boolean;
@@ -105,6 +105,16 @@ export async function POST(request: Request) {
         ? "Free chapter access"
         : `Access to chapter: ${chapter.title}`;
     }
+
+    // Record the purchase in userPurchases (pending verification)
+    const priceInGHS = amount;
+    await db.insert(userPurchases).values({
+      userId,
+      itemType,
+      itemId,
+      pricePaid: priceInGHS,
+      verified: false,
+    });
 
     // Prepare payment data for Paystack
     // Amount is in kobo (GHS * 100), minimum 100 GHS
