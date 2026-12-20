@@ -73,12 +73,12 @@ export async function getChapters(lessonId: string) {
   return db.select().from(chapters).where(eq(chapters.lessonId, validLessonId)).orderBy(asc(chapters.orderIndex));
 }
 
-export async function createTrack(title: string, trackType: string, isFree?: boolean, price?: number) {
+export async function createTrack(title: string, trackType: string, isFree?: boolean, price?: number, slug?: string) {
   await requireAdmin();
   const validTitle = requireText(title, "track title");
   if (trackType !== "internal" && trackType !== "affiliate") throw new Error("Invalid track type");
 
-  await db.insert(tracks).values({ title: validTitle, trackType, description: "", isFree: isFree ?? true, price: price ?? 0 });
+  await db.insert(tracks).values({ title: validTitle, trackType, description: "", slug: slug || validTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"), isFree: isFree ?? true, price: price ?? 0 });
   revalidateContent();
 }
 

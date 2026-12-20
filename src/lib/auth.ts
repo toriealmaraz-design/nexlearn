@@ -3,7 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { users, userProgress } from "@/lib/schema";
+import { users, UserRole } from "@/lib/schema";
 import { verifyPassword } from "@/lib/password";
 import { isConfiguredAdminEmail } from "@/lib/admin-policy";
 
@@ -34,9 +34,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
+        // Auto-promote admin if email matches allow-list
         if (isConfiguredAdminEmail(email) && !user.isAdmin) {
           await db.update(users).set({ isAdmin: true }).where(eq(users.id, user.id));
         }
+
+        // Determine role: ADMIN if isAdmin is true, otherwise STUDENT
+        const userRole = user.isAdmin ? "ADMIN" : "STUDENT";
 
         return {
           id: user.id,
@@ -44,6 +48,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           name: user.name,
           image: user.image,
           isAdmin: Boolean(user.isAdmin || isConfiguredAdminEmail(email)),
+          role: userRole,
         };
       },
     }),
@@ -77,7 +82,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!email || googleProfile?.email_verified !== true) return false;
 
       const [existing] = await db
-        .select({ id: users.id, name: users.name, image: users.image, isAdmin: users.isAdmin })
+        .select({ id: users.id, name: users.name, image: users.image, isAdmin: users.isAdmin, role: users.role })
         .from(users)
         .where(eq(users.email, email))
         .limit(1);
@@ -90,7 +95,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             name: user.name ?? existing.name,
             image: user.image ?? existing.image,
             emailVerified: new Date(),
-            ...(isConfiguredAdminEmail(email) ? { isAdmin: true } : {}),
+            ...(isConfiguredAdminEmail(email) ? { isAdmin: true, role: "ADMIN" } : { role: "STUDENT" }),
           })
           .where(eq(users.id, existing.id));
       } else {
@@ -102,6 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             image: user.image ?? null,
             emailVerified: new Date(),
             isAdmin: isConfiguredAdminEmail(email),
+            role: isConfiguredAdminEmail(email) ? "ADMIN" : "STUDENT",
           })
           .onConflictDoNothing({ target: users.email })
           .returning({ id: users.id });
@@ -116,7 +122,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           userId = concurrentUser?.id;
 
           if (userId && isConfiguredAdminEmail(email)) {
-            await db.update(users).set({ isAdmin: true }).where(eq(users.id, userId));
+            await db.update(users).set({ isAdmin: true, role: "ADMIN" }).where(eq(users.id, userId));
           }
         }
       }
@@ -132,7 +138,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = user.email?.trim().toLowerCase();
         if (email) {
           const [account] = await db
-            .select({ id: users.id, isAdmin: users.isAdmin })
+            .select({ id: users.id, isAdmin: users.isAdmin, role: users.role })
             .from(users)
             .where(eq(users.email, email))
             .limit(1);
@@ -140,9 +146,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (account) {
             token.sub = account.id;
             token.isAdmin = Boolean(account.isAdmin || isConfiguredAdminEmail(email));
+            // Output role for use in components
+            token.role = account.role;
           }
         } else if (typeof user.isAdmin === "boolean") {
           token.isAdmin = user.isAdmin;
+          token.role = user.isAdmin ? "ADMIN" : "STUDENT";
         }
       }
 
@@ -157,3 +166,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
+// Export the role enum for use in components
+export type { UserRole };
