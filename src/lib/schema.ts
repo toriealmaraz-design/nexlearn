@@ -92,6 +92,19 @@ export const userProgress = pgTable("user_progress", {
   uniqueIndex("user_chapter_unique").on(table.userId, table.chapterId),
 ]);
 
+// ── User purchases (payment tracking) ──
+export const userPurchases = pgTable("user_purchases", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  itemType: text("item_type").notNull().$type<"track" | "lesson" | "chapter">(),
+  itemId: uuid("item_id").notNull(),
+  pricePaid: integer("price_paid").notNull(), // in GH₵
+  purchasedAt: timestamp("purchased_at", { withTimezone: true }).defaultNow(),
+  verified: boolean("verified").default(false),
+}, (table) => [
+  uniqueIndex("user_purchase_unique").on(table.userId, table.itemType, table.itemId),
+]);
+
 // ── Comments ──
 export const comments = pgTable("comments", {
   id: uuid("id").primaryKey().defaultRandom(),
